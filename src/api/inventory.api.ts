@@ -5,6 +5,7 @@ import type {
   LowStockResponse,
   StockMovementResponse,
   StockAdjustmentRequest,
+  StockCountRequest,
   StockTransferRequest,
   StockTransferResponse,
 } from "@/types";
@@ -48,6 +49,12 @@ export const inventoryApi = {
         batchNumber: data.batchNumber?.trim() || undefined,
       })
       .then((r) => r.data),
+
+  /** A shelf count: the branch's stock of the drug becomes `quantity` (units found on top can carry a batch). */
+  count: (pharmacyId: string, data: StockCountRequest) =>
+    api
+      .post<StockResponse>(`/api/v1/pharmacies/${pharmacyId}/inventory/count`, data)
+      .then((r) => normalizeStock(r.data)),
 
   transfer: (pharmacyId: string, data: StockTransferRequest) =>
     api.post<StockTransferResponse>(`/api/v1/pharmacies/${pharmacyId}/inventory/transfer`, data).then((r) => r.data),
