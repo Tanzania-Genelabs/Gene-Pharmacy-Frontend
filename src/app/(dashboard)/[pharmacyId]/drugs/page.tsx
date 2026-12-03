@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, Copy, Download, Library, PencilLine, Plus, Search, Upload } from "lucide-react";
+import { ChevronDown, Copy, Download, Library, PencilLine, Plus, Search, Table2, Upload } from "lucide-react";
 import { drugApi, drugCategoryApi } from "@/api/drug.api";
 import { catalogApi } from "@/api/catalog.api";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CatalogPickerDialog } from "@/components/catalog/catalog-picker-dialog";
 import { downloadBlob } from "@/components/expenses/format";
 import { DrugFormDialog } from "@/components/drugs/drug-form-dialog";
+import { QuickEntryDialog } from "@/components/drugs/quick-entry-dialog";
 import { DrugTable, type PriceField } from "@/components/drugs/drug-table";
 import { DrugFilterBar, NO_FILTERS, filterParams, type DrugFilters } from "@/components/drugs/drug-filters";
 import { BulkActionBar } from "@/components/drugs/bulk-action-bar";
@@ -148,12 +149,17 @@ export default function DrugsPage({ params }: PageProps) {
   }
 
   // ── Dialog ──
+  // Many medicines at once (first setup, a big delivery), in a grid on this page.
+  const [showQuick, setShowQuick] = useState(false);
   function openAdd() {
     setEditing(null);
     setShowForm(true);
   }
-  function openEdit(drug: DrugResponse) {
+  // Opened from the Stock column, the dialog starts at the stock count.
+  const [focusStock, setFocusStock] = useState(false);
+  function openEdit(drug: DrugResponse, stock = false) {
     setEditing(drug);
+    setFocusStock(stock);
     setShowForm(true);
   }
   function closeForm() {
@@ -300,6 +306,10 @@ export default function DrugsPage({ params }: PageProps) {
                 <p className="px-2 pb-1 text-[11px] text-muted-foreground max-w-56">Uses the filters you have on now.</p>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button size="sm" onClick={() => setShowQuick(true)} title="Enter many medicines with their packs, prices and stock in one grid">
+              <Table2 className="h-4 w-4 mr-2" />
+              Quick entry
+            </Button>
             <Button variant="outline" size="sm" data-guide="add-drug" onClick={openAdd}>
               <Plus className="h-4 w-4 mr-2" />
               Add Drug
@@ -360,6 +370,7 @@ export default function DrugsPage({ params }: PageProps) {
         onFillPrices={() => startFill("sellingPrice")}
       />
       <DuplicatesDialog pharmacyId={pharmacyId} open={showDuplicates} onOpenChange={setShowDuplicates} />
+      <QuickEntryDialog pharmacyId={pharmacyId} open={showQuick} onClose={() => setShowQuick(false)} />
       <DrugFormDialog
         pharmacyId={pharmacyId}
         open={showForm}
@@ -367,6 +378,7 @@ export default function DrugsPage({ params }: PageProps) {
         categories={categories ?? []}
         onClose={closeForm}
         onOpenExisting={openExisting}
+        focusStock={focusStock}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -422,6 +434,7 @@ export default function DrugsPage({ params }: PageProps) {
               onTogglePage={togglePage}
               onSavePrice={(drug, field, value) => priceMutation.mutate({ drug, field, value, key: listKey })}
               onEdit={openEdit}
+              onEditStock={(drug) => openEdit(drug, true)}
               onDeactivate={(d) => deleteMutation.mutate(d.id)}
               onReactivate={(d) => reactivateMutation.mutate(d.id)}
             />
