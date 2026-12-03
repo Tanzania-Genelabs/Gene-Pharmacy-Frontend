@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: "Multi-tenant pharmacy management system",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.ico",
+    apple: "/icons/gene-pharmacy-apple-180.png",
   },
 };
 
