@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Pill, Building2, CheckCircle2, LogOut, Clock, ShieldX } from "lucide-react";
+import { Loader2, Building2, CheckCircle2, LogOut, Clock, ShieldX } from "lucide-react";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,22 +89,12 @@ export default function OnboardingPage() {
     }
   };
 
-  const TopBar = () => (
+  const topBar = (
     <div className="absolute top-4 right-4 flex items-center gap-2">
       <Button variant="ghost" size="sm" onClick={handleLogout}>
         <LogOut className="mr-2 h-4 w-4" />Sign out
       </Button>
       <ThemeToggle />
-    </div>
-  );
-
-  const Logo = () => (
-    <div className="flex flex-col items-center gap-2 mb-8">
-      <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg">
-        <Pill className="w-8 h-8" />
-      </div>
-      <h1 className="text-2xl font-bold tracking-tight text-foreground">Gene Pharmacy</h1>
-      <p className="text-sm text-muted-foreground">Pharmacy Management System</p>
     </div>
   );
 
@@ -118,7 +109,7 @@ export default function OnboardingPage() {
   if (pageState === "pending" || pageState === "done") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-        <TopBar />
+        {topBar}
         <div className="flex flex-col items-center gap-6 text-center max-w-md">
           <div className="flex items-center justify-center w-20 h-20 rounded-full bg-amber-100 dark:bg-amber-900/30">
             {pageState === "done"
@@ -150,7 +141,7 @@ export default function OnboardingPage() {
   if (pageState === "suspended") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-        <TopBar />
+        {topBar}
         <div className="flex flex-col items-center gap-6 text-center max-w-md">
           <div className="flex items-center justify-center w-20 h-20 rounded-full bg-destructive/10">
             <ShieldX className="w-10 h-10 text-destructive" />
@@ -176,8 +167,12 @@ export default function OnboardingPage() {
   // pageState === "register"
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-      <TopBar />
-      <Logo />
+      {topBar}
+      <div className="flex flex-col items-center gap-2 mb-8">
+        <BrandMark className="drop-shadow-md" />
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Gene Pharmacy</h1>
+        <p className="text-sm text-muted-foreground">Pharmacy Management System</p>
+      </div>
 
       <Card className="w-full max-w-lg shadow-xl">
         <CardHeader>
