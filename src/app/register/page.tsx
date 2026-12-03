@@ -6,7 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, Pill, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,9 +107,7 @@ export default function RegisterPage() {
 
       {/* Logo */}
       <div className="flex flex-col items-center gap-2 mb-8">
-        <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg">
-          <Pill className="w-8 h-8" />
-        </div>
+        <BrandMark className="drop-shadow-md" />
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Gene Pharmacy
         </h1>
