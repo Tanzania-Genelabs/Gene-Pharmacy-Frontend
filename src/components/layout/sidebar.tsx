@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "./brand-mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -121,9 +122,7 @@ export function Sidebar({ pharmacyId, pharmacyName = "Gene Pharmacy" }: SidebarP
       >
         {/* Logo + pharmacy name */}
         <div className="flex items-center gap-3 px-4 py-5 border-b border-border min-h-[64px] shrink-0">
-          <div className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-foreground">
-            <Pill className="w-4 h-4" />
-          </div>
+          <BrandMark size={32} className="shrink-0" />
           {!collapsed && (
             <span className="font-semibold text-sm text-foreground truncate">{pharmacyName}</span>
           )}
