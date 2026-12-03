@@ -415,6 +415,14 @@ export interface CreateDrugRequest {
   reorderLevel?: number;
   requiresPrescription?: boolean;
   categoryId?: string;
+  /** Stock on the shelf right now, saved together with the new drug. */
+  openingStock?: {
+    branchId: string;
+    packCount?: number;
+    looseUnits?: number;
+    batchNumber?: string;
+    expiryDate?: string;
+  };
 }
 
 /**
@@ -609,6 +617,17 @@ export interface StockAdjustmentRequest {
   expiryDate?: string;
   /** Printed on the box; generated when left empty. */
   batchNumber?: string;
+}
+
+export interface StockCountRequest {
+  drugId: string;
+  branchId: string;
+  /** What is on the shelf now, in the drug's smallest unit. */
+  quantity: number;
+  notes?: string;
+  batchNumber?: string;
+  /** Only for units the count adds (YYYY-MM-DD). */
+  expiryDate?: string;
 }
 
 export interface StockTransferRequest {
