@@ -14,9 +14,21 @@ import type { DrugResponse, DrugSort } from "@/types";
 
 export type PriceField = "sellingPrice" | "buyingPrice";
 
-function StockCell({ drug }: { drug: DrugResponse }) {
+function StockCell({ drug, onCount }: { drug: DrugResponse; onCount?: () => void }) {
   // A service is never counted: it has no stock to show.
   if (drug.isService) return <span className="text-xs text-muted-foreground">No stock</span>;
+  const inner = <StockCellBody drug={drug} />;
+  if (!onCount) return inner;
+  // Managers count stock right here instead of going to Inventory.
+  return (
+    <button type="button" onClick={onCount} title="Count or add stock" className="-m-1 rounded-md p-1 text-left hover:bg-accent">
+      {inner}
+      <span className="mt-1 block text-[11px] font-medium text-primary">{drug.everStocked === false ? "+ Add stock" : "Count stock"}</span>
+    </button>
+  );
+}
+
+function StockCellBody({ drug }: { drug: DrugResponse }) {
   if (drug.stockTotal === undefined) return <span className="text-muted-foreground">—</span>;
   if (drug.everStocked === false) return <span className="text-xs text-muted-foreground">Never stocked</span>;
   const status = drug.stockStatus === "service" ? "ok" : (drug.stockStatus ?? "ok");
@@ -79,12 +91,14 @@ interface DrugTableProps {
   onTogglePage: () => void;
   onSavePrice: (drug: DrugResponse, field: PriceField, value: number) => void;
   onEdit: (drug: DrugResponse) => void;
+  /** Open the drug at its stock count. */
+  onEditStock?: (drug: DrugResponse) => void;
   onDeactivate: (drug: DrugResponse) => void;
   onReactivate: (drug: DrugResponse) => void;
 }
 
 export function DrugTable({
-  drugs, isLoading, canManage, sort, direction, onSort, selected, onToggle, onTogglePage, onSavePrice, onEdit, onDeactivate, onReactivate,
+  drugs, isLoading, canManage, sort, direction, onSort, selected, onToggle, onTogglePage, onSavePrice, onEdit, onEditStock, onDeactivate, onReactivate,
 }: DrugTableProps) {
   const columns = canManage ? 9 : 5;
   const allOnPage = drugs.length > 0 && drugs.every((d) => selected[d.id]);
@@ -188,7 +202,7 @@ export function DrugTable({
                   <TableCell className="whitespace-normal break-words align-top text-sm">
                     {drug.categoryName ?? <span className="text-muted-foreground">—</span>}
                   </TableCell>
-                  <TableCell className="align-top"><StockCell drug={drug} /></TableCell>
+                  <TableCell className="align-top"><StockCell drug={drug} onCount={canManage && onEditStock && drug.active ? () => onEditStock(drug) : undefined} /></TableCell>
                   <TableCell className="whitespace-normal align-top">
                     {drug.isService && drug.priceMode === "Manual" ? (
                       <span className="text-sm">
